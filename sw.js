@@ -1,5 +1,6 @@
-const PREFIX='black-vector-', SCOPE=self.registration.scope, CACHE=PREFIX+'v2-'+SCOPE;
-const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tactical.js','./tactical.css'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+const PREFIX='black-vector-',SCOPE=self.registration.scope,CACHE=PREFIX+'v3-'+SCOPE;
+const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tactical.js','./tactical.css','./frontier.html','./frontier.css?v=3','./frontier.js?v=3'];
+const ENGINE='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES);try{await c.add(ENGINE)}catch{}await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k.endsWith(SCOPE)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(SCOPE))return;e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate')return (await c.match('./index.html'))||fetch(e.request);return (await c.match(e.request))||fetch(e.request)}))});
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET'||(!req.url.startsWith(SCOPE)&&req.url!==ENGINE))return;e.respondWith(caches.open(CACHE).then(async c=>{if(req.mode==='navigate'){try{const res=await fetch(req);if(res.ok)await c.put(req,res.clone());return res}catch{return (await c.match(req,{ignoreSearch:true}))||(await c.match(new URL(req.url).pathname.endsWith('frontier.html')?'./frontier.html':'./index.html'))||Response.error()}}const hit=await c.match(req);if(hit)return hit;const res=await fetch(req);if(res.ok)await c.put(req,res.clone());return res}))});
