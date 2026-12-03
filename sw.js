@@ -1,5 +1,5 @@
-const PREFIX='black-vector-',SCOPE=self.registration.scope,CACHE=PREFIX+'v3-'+SCOPE;
-const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tactical.js','./tactical.css','./frontier.html','./frontier.css?v=3','./frontier.js?v=3'];
+const PREFIX='black-vector-',SCOPE=self.registration.scope,CACHE=PREFIX+'v4-'+SCOPE;
+const FILES=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./tactical.js','./tactical.css','./frontier.html','./frontier.css?v=4','./frontier.js?v=4'];
 const ENGINE='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FILES);try{await c.add(ENGINE)}catch{}await self.skipWaiting()})));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k.endsWith(SCOPE)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
